@@ -64,6 +64,14 @@ sudo /nix/var/nix/profiles/default/bin/nix run --inputs-from ~/.dotfiles nix-dar
 # Second run: linux builder enabled (flag file created by first activation)
 sudo /nix/var/nix/profiles/default/bin/nix run --inputs-from ~/.dotfiles nix-darwin#darwin-rebuild -- switch --impure --flake ~/.dotfiles/
 
+# Secure Enclave ssh keys for enclave-agent (darwin/system/programs/ssh.nix):
+# "github" signs without prompts, "ssh" asks Touch ID and shows who is asking
+for key in github ssh; do
+  if [ ! -f ~/.ssh/enclave/$key.key ]; then
+    /run/current-system/sw/bin/enclave-agent keygen $key $([ $key = ssh ] && echo --touch-id)
+  fi
+done
+
 # Launch Karabiner if not running (needed for keyboard remapping)
 if ! pgrep -q karabiner_grabber; then
   echo "Starting Karabiner-Elements..."
@@ -74,13 +82,10 @@ echo "INSTALLATION IS COMPLETE!"
 echo ""
 echo "OPTIONAL FINAL STEPS:"
 
-echo "Then create a new ssh key named 'github' in Secretive and run:"
-echo "$ ssh-add -L | grep github@secretive > ~/.ssh/github_secretive.pub"
-echo "$ ssh-add -L > ~/.ssh/google_compute_engine.pub"
-echo "$ ssh-add -L > ~/.ssh/secretive.pub"
-echo "$ gh auth refresh -h github.com -s admin:public_key"
-echo "$ gh ssh-key add ~/.ssh/secretive.pub"
-echo "And to login to GCP you need to"
-echo "$ gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub"
+echo "Add the Secure Enclave ssh keys to GitHub and GCP:"
+echo "\$ gh auth refresh -h github.com -s admin:public_key"
+echo "\$ gh ssh-key add ~/.ssh/enclave/github.pub -t \$(scutil --get LocalHostName)-github"
+echo "\$ gh ssh-key add ~/.ssh/enclave/ssh.pub -t \$(scutil --get LocalHostName)"
+echo "\$ gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub"
 
 echo "Maccy clipboard manager will be installed via brew and launched at login automatically"

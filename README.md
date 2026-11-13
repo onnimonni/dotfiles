@@ -82,9 +82,8 @@ $ ./scripts/update-claude-code.sh
 with `ds4-download <target>`.
 
 # After installation config
-1. Create new ssh key in Secretive
-2. Copy the public key into `~/.ssh/secretive.pub`
-3. Add it [into Github as new SSH key](https://github.com/settings/ssh/new) both as signing key and authentication key
+1. `.install.sh` creates Secure Enclave ssh keys in `~/.ssh/enclave/` served by `enclave-agent` (`darwin/packages/enclave-agent`)
+2. Add `~/.ssh/enclave/github.pub` and `~/.ssh/enclave/ssh.pub` [into Github as new SSH keys](https://github.com/settings/ssh/new) both as signing key and authentication key
 
 ## Add API key for Gemini
 You can create a new API key to use Gemini from command line here: https://aistudio.google.com/app/apikey
@@ -222,7 +221,7 @@ rebuilt with `shareMacDomain` set yet — re-run `sudo darwin-rebuild switch
 
 | Command | What it does |
 |---|---|
-| `ssh mac-studio` | Shell on the Mac Studio. ProxyCommand is the cloudflared tunnel; auth is your Secretive key. |
+| `ssh mac-studio` | Shell on the Mac Studio. ProxyCommand is the cloudflared tunnel; auth is your enclave-agent key. |
 | `et-mac-studio` | Same shell, but over Eternal Terminal — resumes after network drops/sleep. Best with `tmux`/`zellij` on the far side for full session persistence. |
 | `scp mac-studio:foo ./` | File copy. Same path, same auth. |
 | `cloudflared access login <host>` | Refresh the Access session (browser flow). Cached at `~/.cloudflared/<host>-…-token`. |
