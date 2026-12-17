@@ -421,11 +421,11 @@ in
             # usually drops the old one, but auto_updates casks and interrupted
             # upgrades leave stale versions behind. Keep only the installed one.
             set -l caskroom (brew --prefix)/Caskroom
-            brew list --cask --versions | while read -l token version extra
+            brew list --cask --versions | while read -l token ver extra
               # Multiple versions listed or installed dir missing: don't guess.
-              test -z "$extra"; and test -d $caskroom/$token/$version; or continue
+              test -z "$extra"; and test -d $caskroom/$token/$ver; or continue
               for v in $caskroom/$token/*
-                test (basename $v) = $version; and continue
+                test (basename $v) = $ver; and continue
                 echo "brew: removing stale cask $token "(basename $v)" ("(du -sh $v | cut -f1)")"
                 rm -rf $v
               end
