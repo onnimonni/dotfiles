@@ -759,11 +759,12 @@ let
     to = [ { key_code = to; } ];
   };
 
-  map = builtins.map;
+  inherit (builtins) map;
 
   # Generate karabiner config JSON
   karabinerConfigJson = builtins.toJSON {
     global = {
+      check_for_updates = false;
       show_in_menu_bar = false;
     };
     profiles = [
@@ -837,7 +838,12 @@ let
   };
 in
 {
-  homebrew.casks = [ "karabiner-elements" ];
+  homebrew.casks = [
+    {
+      name = "karabiner-elements";
+      greedy = true;
+    }
+  ];
 
   system.activationScripts.postActivation.text = ''
         echo "Deploying Karabiner config..."

@@ -2,7 +2,10 @@
 rec {
   # Allows looking into zip file with MacOS QuickLook
   homebrew.casks = [
-    "iterm2"
+    {
+      name = "iterm2";
+      greedy = true;
+    }
   ];
 
   # Deploy iTerm2 dynamic profile with fish shell and color theme

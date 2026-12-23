@@ -4,7 +4,10 @@ let
 in
 {
   homebrew.casks = lib.optionals isMacBook [
-    "jetdrive-toolbox"
+    {
+      name = "jetdrive-toolbox";
+      greedy = true;
+    }
   ];
 
   system.defaults.CustomUserPreferences."com.transcend.JetDriveToolbox-v2" = lib.mkIf isMacBook {

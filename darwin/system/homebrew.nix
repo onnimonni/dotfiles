@@ -84,7 +84,6 @@ in
       # VS Code .app + `code` CLI symlink in /opt/homebrew/bin.
       # User settings are still managed by home-manager in programs/vscode.nix.
       "visual-studio-code"
-      "cursor"
 
       # To play with elixir
       "livebook"
