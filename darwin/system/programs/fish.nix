@@ -235,9 +235,10 @@ in
         # (e.g. only nixpkgs) leave inputs like sops-nix pinned to removed
         # builders (buildGo125Module removal broke eval on 2026-10-01)
         update-nix = {
-          description = "Update all flake inputs and switch";
+          description = "Update all flake inputs, Claude Code and switch";
           body = ''
             nix flake update --flake ~/.dotfiles
+            and ~/.dotfiles/scripts/update-claude-code.sh
             and sudo darwin-rebuild switch --flake ~/.dotfiles/
           '';
         };
@@ -661,17 +662,11 @@ in
       # Keep in sync with home-manager aliases above
       install-nix = "sudo darwin-rebuild switch --flake ~/.dotfiles/";
 
-      update-nix = ''
-        nix flake update --flake ~/.dotfiles && \
-        sudo darwin-rebuild switch --flake ~/.dotfiles/
-      '';
+      # Single-line: multi-line alias puts appended $argv on own line
+      # -> "The expanded command was empty"
+      update-nix = "nix flake update --flake ~/.dotfiles && ~/.dotfiles/scripts/update-claude-code.sh && sudo darwin-rebuild switch --flake ~/.dotfiles/";
 
-      update-all = ''
-        nix flake update --flake ~/.dotfiles && \
-        ~/.dotfiles/scripts/update-claude-code.sh && \
-        sudo darwin-rebuild switch --flake ~/.dotfiles/ && \
-        duckdb -c "UPDATE EXTENSIONS;"
-      '';
+      update-all = "nix flake update --flake ~/.dotfiles && ~/.dotfiles/scripts/update-claude-code.sh && sudo darwin-rebuild switch --flake ~/.dotfiles/ && duckdb -c 'UPDATE EXTENSIONS;'";
 
       # Reload fish config
       reload-fish = "source ~/.config/fish/config.fish";
