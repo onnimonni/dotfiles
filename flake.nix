@@ -30,6 +30,11 @@
       url = "github:antirez/ds4";
       flake = false;
     };
+    # Secure Enclave keys for SSH, git, age and sudo, unlocked with Touch ID
+    keyfob = {
+      url = "github:onnimonni/keyfob";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # `project` CLI + herdr plugin for devenv worktrees
     devenv-agents = {
       url = "github:wyattjoh/devenv-agents";
@@ -102,6 +107,7 @@
             home-manager.darwinModules.home-manager
             sops-nix.darwinModules.sops
             inputs.nix-rosetta-builder.darwinModules.default
+            inputs.keyfob.darwinModules.default
             { system.configurationRevision = self.rev or self.dirtyRev or null; }
             ./darwin/system
           ];
@@ -121,5 +127,20 @@
 
       # Expose the package set, including overlays, for convenience.
       darwinPackages = self.darwinConfigurations.${selectedHostname}.pkgs;
+
+      # Lint generated fish files for read-only var assignments `fish -n` misses
+      checks.aarch64-darwin.fish-lint =
+        let
+          inherit (self.darwinConfigurations.${selectedHostname}) config pkgs;
+          homeFiles = config.home-manager.users.${userConfig.username}.home-files;
+        in
+        pkgs.runCommand "fish-lint" { nativeBuildInputs = [ pkgs.fish ]; } ''
+          export HOME=$TMPDIR
+          {
+            find -L ${homeFiles}/.config/fish -name '*.fish' -print0
+            printf '%s\0' ${config.environment.etc."fish/config.fish".source}
+          } | xargs -0 bash ${./scripts/lint-fish.sh}
+          touch "$out"
+        '';
     };
 }

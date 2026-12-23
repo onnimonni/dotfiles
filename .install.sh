@@ -64,13 +64,10 @@ sudo /nix/var/nix/profiles/default/bin/nix run --inputs-from ~/.dotfiles nix-dar
 # Second run: linux builder enabled (flag file created by first activation)
 sudo /nix/var/nix/profiles/default/bin/nix run --inputs-from ~/.dotfiles nix-darwin#darwin-rebuild -- switch --impure --flake ~/.dotfiles/
 
-# Secure Enclave ssh keys for enclave-agent (darwin/system/programs/ssh.nix):
-# "github" signs without prompts, "ssh" asks Touch ID and shows who is asking
-for key in github ssh; do
-  if [ ! -f ~/.ssh/enclave/$key.key ]; then
-    /run/current-system/sw/bin/enclave-agent keygen $key $([ $key = ssh ] && echo --touch-id)
-  fi
-done
+# Secure Enclave keys for SSH, git and age (darwin/system/programs/keyfob.nix)
+if [ ! -f ~/.config/keyfob/ssh/default.pub ]; then
+  /run/current-system/sw/bin/keyfob init
+fi
 
 # Launch Karabiner if not running (needed for keyboard remapping)
 if ! pgrep -q karabiner_grabber; then
@@ -84,8 +81,8 @@ echo "OPTIONAL FINAL STEPS:"
 
 echo "Add the Secure Enclave ssh keys to GitHub and GCP:"
 echo "\$ gh auth refresh -h github.com -s admin:public_key"
-echo "\$ gh ssh-key add ~/.ssh/enclave/github.pub -t \$(scutil --get LocalHostName)-github"
-echo "\$ gh ssh-key add ~/.ssh/enclave/ssh.pub -t \$(scutil --get LocalHostName)"
-echo "\$ gcloud compute os-login ssh-keys add --key-file ~/.ssh/google_compute_engine.pub"
+echo "\$ gh ssh-key add ~/.config/keyfob/ssh/default.pub -t \$(scutil --get LocalHostName)"
+echo "\$ gh ssh-key add ~/.config/keyfob/ssh/default.pub --type signing -t \$(scutil --get LocalHostName)-signing"
+echo "\$ gcloud compute os-login ssh-keys add --key-file ~/.config/keyfob/ssh/default.pub"
 
 echo "Maccy clipboard manager will be installed via brew and launched at login automatically"

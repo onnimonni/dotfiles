@@ -852,6 +852,7 @@ in
     ${karabinerConfigJson}
     KARABINER_EOF
         chmod 600 /Users/${username}/.config/karabiner/karabiner.json
-        chown ${username}:staff /Users/${username}/.config/karabiner/karabiner.json
+        # Activation runs as root; dir must be user-owned or Karabiner GUI can't save (atomic tmp+rename)
+        chown ${username}:staff /Users/${username}/.config/karabiner /Users/${username}/.config/karabiner/karabiner.json
   '';
 }

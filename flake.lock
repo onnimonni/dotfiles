@@ -231,6 +231,26 @@
         "type": "github"
       }
     },
+    "keyfob": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793959099,
+        "narHash": "sha256-mrvDZpmw1f+AAScgACWVCY6Ql0fY+9vNLkurhFKVpzI=",
+        "owner": "onnimonni",
+        "repo": "keyfob",
+        "rev": "21ec2e4ec91e3989143a9a439e1209929f5e8932",
+        "type": "github"
+      },
+      "original": {
+        "owner": "onnimonni",
+        "repo": "keyfob",
+        "type": "github"
+      }
+    },
     "nix": {
       "inputs": {
         "flake-compat": [
@@ -395,6 +415,7 @@
         "devenv-agents": "devenv-agents",
         "ds4": "ds4",
         "home-manager": "home-manager",
+        "keyfob": "keyfob",
         "nix-darwin": "nix-darwin",
         "nix-rosetta-builder": "nix-rosetta-builder",
         "nixpkgs": "nixpkgs_2",
